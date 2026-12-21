@@ -20,7 +20,7 @@ listening_port = 80
 # Utilisées pour calculer une estimation du coût avant une cuisson, ainsi
 # que le coût réel pendant la cuisson. Mon four possède trois résistances
 # qui, lorsque les interrupteurs sont sur « high », consomment 9460 watts.
-kwh_rate        = 0.1319  # coût par kilowattheure selon currency_type pour calculer le coût de la cuisson
+kwh_rate        = 0.2132  # coût par kilowattheure selon currency_type pour calculer le coût de la cuisson
 kw_elements     = 9.460 # puissance des résistances du four en kilowatts lorsqu'elles sont actives
 currency_type   = "€"   # Symbole monétaire affiché lors du calcul du coût de la cuisson
 
