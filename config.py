@@ -7,105 +7,105 @@ import busio
 #
 #   Options générales
 
-### Logging
+### Journalisation (Logging)
 log_level = logging.INFO
 log_format = '%(asctime)s %(levelname)s %(name)s: %(message)s'
 
-### Server
-listening_port = 8080
+### Serveur
+listening_port = 80
 
 ########################################################################
-# Cost Information
+# Informations de coût
 #
-# This is used to calculate a cost estimate before a run. It's also used
-# to produce the actual cost during a run. My kiln has three
-# elements that when my switches are set to high, consume 9460 watts.
-kwh_rate        = 0.1319  # cost per kilowatt hour per currency_type to calculate cost to run job
-kw_elements     = 9.460 # if the kiln elements are on, the wattage in kilowatts
-currency_type   = "€"   # Currency Symbol to show when calculating cost to run job
+# Utilisées pour calculer une estimation du coût avant une cuisson, ainsi
+# que le coût réel pendant la cuisson. Mon four possède trois résistances
+# qui, lorsque les interrupteurs sont sur « high », consomment 9460 watts.
+kwh_rate        = 0.1319  # coût par kilowattheure selon currency_type pour calculer le coût de la cuisson
+kw_elements     = 9.460 # puissance des résistances du four en kilowatts lorsqu'elles sont actives
+currency_type   = "€"   # Symbole monétaire affiché lors du calcul du coût de la cuisson
 
 ########################################################################
 #
-# Hardware Setup (uses BCM Pin Numbering)
+# Configuration matérielle (numérotation des broches en mode BCM)
 #
-# kiln-controller.py uses SPI interface from the blinka library to read
-# temperature data from the adafruit-31855 or adafruit-31856.
-# Blinka supports many different boards. I've only tested raspberry pi.
+# kiln-controller.py utilise l'interface SPI de la bibliothèque blinka pour lire
+# les données de température depuis l'adafruit-31855 ou l'adafruit-31856.
+# Blinka prend en charge de nombreuses cartes. Seul le Raspberry Pi a été testé.
 #
-# First you must decide whether to use hardware spi or software spi.
+# Vous devez d'abord choisir entre le SPI matériel (hardware) ou logiciel (software).
 # 
-# Hardware SPI
+# SPI matériel (Hardware SPI)
 #
-# - faster
-# - requires 3 specific GPIO pins be used on rpis
-# - no pins are listed in this config file 
+# - plus rapide
+# - nécessite 3 broches GPIO précises sur Raspberry Pi
+# - aucune broche n'est listée dans ce fichier de configuration
 # 
-# Software SPI
+# SPI logiciel (Software SPI)
 #
-# - slower (which will not matter for reading a thermocouple
-# - can use any GPIO pins
-# - pins must be specified in this config file
+# - plus lent (sans impact pour la lecture d'un thermocouple)
+# - peut utiliser n'importe quelles broches GPIO
+# - les broches doivent être spécifiées dans ce fichier de configuration
 
 #######################################
-# SPI pins if you choose Hardware SPI #
+# Broches SPI si vous choisissez le SPI matériel #
 #######################################
-# On the raspberry pi, you MUST use predefined
-# pins for HW SPI. In the case of the adafruit-31855, only 3 pins are used:
+# Sur Raspberry Pi, vous DEVEZ utiliser des broches
+# prédéfinies pour le SPI matériel. Pour l'adafruit-31855, seules 3 broches sont utilisées :
 #
-#    SPI0_SCLK = BCM pin 11 = CLK on the adafruit-31855
-#    SPI0_MOSI = BCM pin 10 = not connected
-#    SPI0_MISO = BCM pin 9  = D0 on the adafruit-31855
+#    SPI0_SCLK = broche BCM 11 = CLK sur l'adafruit-31855
+#    SPI0_MOSI = broche BCM 10 = non connecté
+#    SPI0_MISO = broche BCM 9  = D0 sur l'adafruit-31855
 #   
-# plus a GPIO output to connect to CS. You can use any GPIO pin you want.
-# I chose gpio pin 5:
+# plus une sortie GPIO reliée à CS. Vous pouvez utiliser la broche GPIO de votre choix.
+# J'ai choisi la broche GPIO 5 :
 #
-#    GPIO5    = BCM pin 5   = CS on the adafruit-31855
+#    GPIO5    = broche BCM 5   = CS sur l'adafruit-31855
 #
-# Note that NO pins are configured in this file for hardware spi
+# Remarque : AUCUNE broche n'est configurée dans ce fichier pour le SPI matériel.
 
 #######################################
-# SPI pins if you choose software spi #
+# Broches SPI si vous choisissez le SPI logiciel #
 #######################################
-# For software SPI, you can choose any GPIO pins you like.
-# You must connect clock, mosi, miso and cs each to a GPIO pin
-# and configure them below based on your connections.
+# Pour le SPI logiciel, vous pouvez choisir les broches GPIO de votre choix.
+# Vous devez relier clock, mosi, miso et cs chacune à une broche GPIO
+# et les configurer ci-dessous selon vos branchements.
 
 #######################################
-# SPI is Autoconfigured !!!
+# Le SPI est autoconfiguré !!!
 #######################################
-# whether you choose HW or SW spi, it is autodetected. If you list the PINs
-# below, software spi is assumed.
+# Que vous choisissiez le SPI matériel ou logiciel, il est détecté automatiquement.
+# Si vous renseignez les broches ci-dessous, le SPI logiciel est supposé.
 
 #######################################
-# Output to control the relay
+# Sortie de commande du relais
 #######################################
-# A single GPIO pin is used to control a relay which controls the kiln.
-# I use GPIO pin 23.
+# Une seule broche GPIO commande le relais qui pilote le four.
+# J'utilise la broche GPIO 23.
 
 try:
     import board
-    spi_sclk  = board.D10      #board.D17    #spi clock
-    spi_miso  = board.D17     #board.D27    #spi Microcomputer In Serial Out
-    spi_cs    = board.D27      #board.D22    #spi Chip Select
-    spi_mosi  = board.D22      #board.D10    #spi Microcomputer Out Serial In (not connected) 
-    gpio_heat = board.D26      #board.D26    #output that controls relay
-    gpio_heat_invert = False #invert the output state
+    spi_sclk  = board.D10      #board.D17    #horloge SPI
+    spi_miso  = board.D17     #board.D27    #SPI Microcomputer In Serial Out
+    spi_cs    = board.D27      #board.D22    #SPI Chip Select
+    spi_mosi  = board.D22      #board.D10    #SPI Microcomputer Out Serial In (non connecté)
+    gpio_heat = board.D26      #board.D26    #sortie qui commande le relais
+    gpio_heat_invert = False #inverse l'état de sortie
 except (NotImplementedError,AttributeError):
     print("not running on blinka recognized board, probably a simulation")
 
 #######################################
-### Thermocouple breakout boards
+### Cartes d'interface pour thermocouple
 #######################################
-# There are only two breakoutboards supported. 
-#   max31855 - only supports type K thermocouples
-#   max31856 - supports many thermocouples
+# Seules deux cartes d'interface sont prises en charge.
+#   max31855 - prend uniquement en charge les thermocouples de type K
+#   max31856 - prend en charge de nombreux thermocouples
 max31855 = 0
 max31856 = 1
-# uncomment these two lines if using MAX-31856
+# décommentez ces deux lignes si vous utilisez un MAX-31856
 import adafruit_max31856
 thermocouple_type = adafruit_max31856.ThermocoupleType.K
 
-# here are the possible max-31856 thermocouple types
+# voici les types de thermocouples possibles pour le MAX-31856
 #   ThermocoupleType.B
 #   ThermocoupleType.E
 #   ThermocoupleType.J
@@ -117,121 +117,119 @@ thermocouple_type = adafruit_max31856.ThermocoupleType.K
 
 ########################################################################
 #
-# If your kiln is above the starting temperature of the schedule when you 
-# click the Start button... skip ahead and begin at the first point in 
-# the schedule matching the current kiln temperature.
+# Si la température de votre four est supérieure à la température de départ
+# du programme lorsque vous cliquez sur Démarrer, passe directement au premier
+# point du programme correspondant à la température actuelle du four.
 seek_start = True
 
 ########################################################################
 #
-# duty cycle of the entire system in seconds
+# cycle de service (duty cycle) global du système, en secondes
 # 
-# Every N seconds a decision is made about switching the relay[s] 
-# on & off and for how long. The thermocouple is read 
-# temperature_average_samples times during and the average value is used.
+# Toutes les N secondes, une décision est prise pour activer/désactiver le(s)
+# relais et pendant quelle durée. Le thermocouple est lu
+# temperature_average_samples fois durant cet intervalle et la valeur moyenne est utilisée.
 sensor_time_wait = 2
 
 
 ########################################################################
 #
-#   PID parameters
+#   Paramètres PID
 #
-# These parameters control kiln temperature change. These settings work
-# well with the simulated oven. You must tune them to work well with 
-# your specific kiln. Note that the integral pid_ki is
-# inverted so that a smaller number means more integral action.
-pid_kp = 4.108648522626079     #pid_kp = 10   # Proportional 25,200,200
-pid_ki = 43.445871531786956    #pid_ki = 80   # Integral
-pid_kd = 183.35235985298786    #pid_kd = 220.83497910261562 # Derivative
-
-
+# Ces paramètres contrôlent l'évolution de la température du four. Ces réglages
+# fonctionnent bien avec le four simulé. Vous devez les ajuster pour votre propre
+# four. Notez que le paramètre intégral pid_ki est inversé : plus la valeur est
+# petite, plus l'action intégrale est forte.
+pid_kp = 4.108648522626079     #pid_kp = 10   # Proportionnel 25,200,200
+pid_ki = 43.445871531786956    #pid_ki = 80   # Intégral
+pid_kd = 183.35235985298786    #pid_kd = 220.83497910261562 # Dérivé
 
 
 ########################################################################
 #
-# Initial heating and Integral Windup
+# Chauffage initial et saturation de l'intégrale (Integral Windup)
 #
-# this setting is deprecated and is no longer used. this happens by
-# default and is the expected behavior.
+# ce paramètre est obsolète et n'est plus utilisé. Ce comportement est
+# désormais actif par défaut et correspond au fonctionnement attendu.
 stop_integral_windup = True
 
 ########################################################################
 #
-#   Simulation parameters
-simulate = True
+#   Paramètres de simulation
+simulate = False
 sim_t_env      = 65   # deg
-sim_c_heat     = 500.0  # J/K  heat capacity of heat element
-sim_c_oven     = 5000.0 # J/K  heat capacity of oven
-sim_p_heat     = 5450.0 # W    heating power of oven
-sim_R_o_nocool = 0.5   # K/W  thermal resistance oven -> environment
-sim_R_o_cool   = 0.05   # K/W  " with cooling
-sim_R_ho_noair = 0.1    # K/W  thermal resistance heat element -> oven
-sim_R_ho_air   = 0.05   # K/W  " with internal air circulation
+sim_c_heat     = 500.0  # J/K  capacité thermique de l'élément chauffant
+sim_c_oven     = 5000.0 # J/K  capacité thermique du four
+sim_p_heat     = 5450.0 # W    puissance de chauffe du four
+sim_R_o_nocool = 0.5   # K/W  résistance thermique four -> environnement
+sim_R_o_cool   = 0.05   # K/W  idem avec refroidissement
+sim_R_ho_noair = 0.1    # K/W  résistance thermique élément chauffant -> four
+sim_R_ho_air   = 0.05   # K/W  idem avec circulation d'air interne
 
-# if you want simulations to happen faster than real time, this can be
-# set as high as 1000 to speed simulations up by 1000 times.
+# si vous souhaitez que les simulations s'exécutent plus vite que le temps réel,
+# vous pouvez monter jusqu'à 1000 pour accélérer la simulation d'un facteur 1000.
 sim_speedup_factor = 1
 
 
 ########################################################################
 #
-#   Time and Temperature parameters
+#   Paramètres de temps et de température
 #
-# If you change the temp_scale, all settings in this file are assumed to
-# be in that scale.
-temp_scale          = "c" # c = Celsius | f = Fahrenheit - Unit to display
-time_scale_slope    = "h" # s = Seconds | m = Minutes | h = Hours - Slope displayed in temp_scale per time_scale_slope
-time_scale_profile  = "m" # s = Seconds | m = Minutes | h = Hours - Enter and view target time in time_scale_profile
+# Si vous modifiez temp_scale, tous les réglages de ce fichier sont censés
+# être exprimés dans cette unité.
+temp_scale          = "c" # c = Celsius | f = Fahrenheit - Unité d'affichage
+time_scale_slope    = "h" # s = Secondes | m = Minutes | h = Heures - Pente affichée en temp_scale par time_scale_slope
+time_scale_profile  = "m" # s = Secondes | m = Minutes | h = Heures - Saisie et affichage du temps cible selon time_scale_profile
 
-# emergency shutoff the profile if this temp is reached or exceeded.
-# This just shuts off the profile. If your SSR is working, your kiln will
-# naturally cool off. If your SSR has failed/shorted/closed circuit, this
-# means your kiln receives full power until your house burns down.
-# this should not replace you watching your kiln or use of a kiln-sitter
-emergency_shutoff_temp = 2264 #cone 7
+# coupure d'urgence du programme si cette température est atteinte ou dépassée.
+# Cela coupe uniquement le programme. Si votre relais statique (SSR) fonctionne,
+# le four refroidira naturellement. S'il est défaillant / en court-circuit / fermé,
+# le four recevra la pleine puissance jusqu'à provoquer un incendie.
+# Cela ne remplace ni la surveillance du four ni l'utilisation d'un coupe-circuit (kiln-sitter).
+emergency_shutoff_temp = 2264 # cône 7
 
-# If the current temperature is outside the pid control window,
-# delay the schedule until it does back inside. This allows for heating
-# and cooling as fast as possible and not continuing until temp is reached.
+# Si la température actuelle est hors de la fenêtre de contrôle PID,
+# retarde le programme jusqu'à ce qu'elle y revienne. Cela permet de chauffer
+# et refroidir aussi vite que possible sans reprendre avant d'avoir atteint la température.
 kiln_must_catch_up = True
 
-# This setting is required. 
-# This setting defines the window within which PID control occurs.
-# Outside this window (N degrees below or above the current target)
-# the elements are either 100% on because the kiln is too cold
-# or 100% off because the kiln is too hot. No integral builds up
-# outside the window. The bigger you make the window, the more
-# integral you will accumulate. This should be a positive integer.
-pid_control_window = 5 #degrees
+# Ce paramètre est requis.
+# Il définit la fenêtre dans laquelle s'applique le contrôle PID.
+# En dehors de cette fenêtre (N degrés sous ou au-dessus de la consigne actuelle),
+# les résistances sont soit à 100 % (four trop froid), soit à 0 % (four trop chaud).
+# Aucune composante intégrale ne s'accumule hors de la fenêtre. Plus la fenêtre est
+# grande, plus l'intégrale accumulée sera importante. Doit être un entier positif.
+                                                                  
+pid_control_window = 5 # degrés
 
-# thermocouple offset
-# If you put your thermocouple in ice water and it reads 36F, you can
-# set set this offset to -4 to compensate.  This probably means you have a
-# cheap thermocouple.  Invest in a better thermocouple.
-thermocouple_offset=0
+# Décalage (offset) du thermocouple
+# Si vous placez votre thermocouple dans de l'eau glacée et qu'il indique 36 °F, vous pouvez
+# régler ce décalage sur -4 pour compenser. Cela signifie probablement que vous utilisez un
+# thermocouple de piètre qualité. Investissez dans un meilleur thermocouple.
+thermocouple_offset=-13
 
-# number of samples of temperature to take over each duty cycle.
-# The larger the number, the more load on the board. K type 
-# thermocouples have a precision of about 1/2 degree C. 
-# The median of these samples is used for the temperature.
-temperature_average_samples = 10 
+# Nombre d'échantillons de température à prélever au cours de chaque cycle de fonctionnement.
+# Plus ce nombre est élevé, plus la charge sur la carte est importante. Les thermocouples
+# de type K ont une précision d'environ 1/2 °C.
+# La médiane de ces échantillons est utilisée pour déterminer la température.
+temperature_average_samples = 10
 
-# Thermocouple AC frequency filtering - set to True if in a 50Hz locale, else leave at False for 60Hz locale
-ac_freq_50hz = False
+# Filtrage de la fréquence secteur (AC) du thermocouple - mettre à True en zone 50 Hz, sinon False pour 60 Hz
+ac_freq_50hz = True
 
 ########################################################################
-# Emergencies - or maybe not
+# Urgences - ou peut-être pas
 ########################################################################
-# There are all kinds of emergencies that can happen including:
-# - temperature is too high (emergency_shutoff_temp exceeded)
-# - lost connection to thermocouple
-# - unknown error with thermocouple
-# - too many errors in a short period from thermocouple
-# but in some cases, you might want to ignore a specific error, log it,
-# and continue running your profile instead of having the process die.
+# Diverses situations d'urgence peuvent survenir, notamment :
+# - température trop élevée (emergency_shutoff_temp dépassée)
+# - perte de connexion avec le thermocouple
+# - erreur inconnue du thermocouple
+# - trop d'erreurs du thermocouple en peu de temps
+# Dans certains cas, vous pouvez vouloir ignorer une erreur précise, la journaliser
+# et poursuivre le programme au lieu d'arrêter le processus.
 #
-# You should only set these to True if you experience a problem
-# and WANT to ignore it to complete a firing.
+# Ne passez ces options à True que si vous rencontrez un problème et
+# SOUHAITEZ l'ignorer pour terminer une cuisson.
 ignore_temp_too_high = False
 ignore_tc_lost_connection = False
 ignore_tc_cold_junction_range_error = False
@@ -241,42 +239,43 @@ ignore_tc_cold_junction_temp_low = False
 ignore_tc_temp_high = False
 ignore_tc_temp_low = False
 ignore_tc_voltage_error = False
-ignore_tc_short_errors = False 
+ignore_tc_short_errors = False
 ignore_tc_unknown_error = False
 
-# This overrides all possible thermocouple errors and prevents the 
-# process from exiting.
+# Court-circuite toutes les erreurs possibles de thermocouple et empêche
+# l'arrêt du processus.
 ignore_tc_too_many_errors = False
 
 ########################################################################
-# automatic restarts - if you have a power brown-out and the raspberry pi
-# reboots, this restarts your kiln where it left off in the firing profile.
-# This only happens if power comes back before automatic_restart_window
-# is exceeded (in minutes). The kiln-controller.py process must start
-# automatically on boot-up for this to work.
-# DO NOT put automatic_restart_state_file anywhere in /tmp. It could be
-# cleaned up (deleted) by the OS on boot.
-# The state file is written to disk every sensor_time_wait seconds (2s by default)
-# and is written in the same directory as config.py.
+# redémarrages automatiques - en cas de baisse de tension entraînant le
+# redémarrage du Raspberry Pi, le four reprend là où il s'était arrêté dans
+# le programme de cuisson. Cela ne se produit que si le courant revient avant
+# l'expiration de automatic_restart_window (en minutes). Le processus
+# kiln-controller.py doit démarrer automatiquement au boot pour que cela fonctionne.
+                                            
+# NE placez PAS automatic_restart_state_file dans /tmp : l'OS pourrait le
+# supprimer au démarrage.
+# Le fichier d'état est écrit sur disque toutes les sensor_time_wait secondes
+# (2 s par défaut), dans le même dossier que config.py.
 automatic_restarts = True
-automatic_restart_window = 15 # max minutes since power outage
+automatic_restart_window = 15 # durée maximale en minutes depuis la coupure
 automatic_restart_state_file = os.path.abspath(os.path.join(os.path.dirname( __file__ ),'state.json'))
 
 ########################################################################
-# load kiln profiles from this directory
-# created a repo where anyone can contribute profiles. The objective is
-# to load profiles from this repository by default.
-# See https://github.com/jbruce12000/kiln-profiles
-kiln_profiles_directory = os.path.abspath(os.path.join(os.path.dirname( __file__ ),"storage", "profiles")) 
-#kiln_profiles_directory = os.path.abspath(os.path.join(os.path.dirname( __file__ ),'..','kiln-profiles','pottery')) 
+# chargement des programmes de cuisson depuis ce répertoire
+# Dépôt créé pour que chacun puisse partager des programmes ; l'objectif est
+# de charger les programmes depuis ce dépôt par défaut.
+# Voir https://github.com/jbruce12000/kiln-profiles
+kiln_profiles_directory = os.path.abspath(os.path.join(os.path.dirname( __file__ ),"storage", "profiles"))
+#kiln_profiles_directory = os.path.abspath(os.path.join(os.path.dirname( __file__ ),'..','kiln-profiles','pottery'))
 
 
 ########################################################################
-# low temperature throttling of elements
-# kiln elements have lots of power and tend to drastically overshoot
-# at low temperatures. When under the set point and outside the PID
-# control window and below throttle_below_temp, only throttle_percent
-# of the elements are used max.
-# To prevent throttling, set throttle_percent to 100.
+# limitation de puissance à basse température (throttling)
+# Les résistances ont beaucoup de puissance et ont tendance à dépasser
+# fortement la consigne à basse température. Sous la consigne, hors de la
+# fenêtre PID et sous throttle_below_temp, seules throttle_percent % des
+# résistances sont utilisées au maximum.
+# Pour désactiver cette limitation, réglez throttle_percent sur 100.
 throttle_below_temp = 300
 throttle_percent = 20
